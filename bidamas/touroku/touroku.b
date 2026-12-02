@@ -30,6 +30,8 @@ def schema()
   {
     sui: [
       field("outputs", list_of(text)),
+      field("tag", one_of(%w[rolling semver])),
+      field("runner", text),
       field("enabled", flag),
       field("output", text)
     ],
@@ -156,6 +158,20 @@ def flakehub_visibility(visibility)
   end
 end
 
+@doc """
+trigger_of: A registry workflow's trigger: each `v*` tag for a semver entry, each push to main for a rolling one, and a dispatch by hand for both.
+
+    trigger_of(true)["push"] #=> {"tags" => ["v*"]}
+    trigger_of(false)["push"] #=> {"branches" => ["main"]}
+"""
+def trigger_of(semver)
+  if semver
+    {"push" => {"tags" => ["v*"]}, "workflow_dispatch" => {}}
+  else
+    {"push" => {"branches" => ["main"]}, "workflow_dispatch" => {}}
+  end
+end
+
 def sui_workflow(entry)
   spec = entry[:spec]
   gate = if entry[:on]
@@ -165,12 +181,13 @@ def sui_workflow(entry)
   end
   {
     "name" => "registry-sui",
-    "on" => {"push" => {"branches" => ["main"]}, "workflow_dispatch" => {}},
+    "on" => trigger_of(spec["tag"] == "semver"),
     "permissions" => {"contents" => "read"},
     "jobs" => {
       "publish" => {
         "if" => gate,
-        "runs-on" => "${{ vars.PRIVATE_BUILDER_RUNNER || 'pleme-private' }}",
+        "runs-on" => spec["runner"] or
+          "${{ vars.PRIVATE_BUILDER_RUNNER || 'pleme-private' }}",
         "strategy" => {
           "fail-fast" => false,
           "matrix" => {"output" => spec["outputs"]}
@@ -195,11 +212,6 @@ end
 def flakehub_workflow(manifest, entry)
   spec = entry[:spec]
   semver = spec["tag"] == "semver"
-  trigger = if semver
-    {"push" => {"tags" => ["v*"]}, "workflow_dispatch" => {}}
-  else
-    {"push" => {"branches" => ["main"]}, "workflow_dispatch" => {}}
-  end
   job = {
     "uses" => "pleme-io/substrate/.github/workflows/reusable-flakehub.yml@main",
     "with" => {
@@ -210,7 +222,7 @@ def flakehub_workflow(manifest, entry)
   }
   {
     "name" => "registry-flakehub",
-    "on" => trigger,
+    "on" => trigger_of(semver),
     "permissions" => {"contents" => "read", "id-token" => "write"},
     "jobs" => {
       "publish" => if entry[:on]
@@ -548,6 +560,32 @@ test "sui renders a gated publish of each output through sui-cache-push"
   assert contains?(t, "vars.SUI_MODE == 'on'")
   assert contains?(t, "- \"blue\"")
   assert not contains?(t, "rio")
+end
+
+test "sui publishes on tags and on the runner its entry names"
+  r = render(
+    manifest_with(
+      "public",
+      {
+        "sui" => {
+          "outputs" => ["x"],
+          "tag" => "semver",
+          "runner" => "pleme-public-build"
+        }
+      }
+    ),
+    "sui"
+  )
+  t = r[:text]
+  assert contains?(t, "v*")
+  assert not contains?(t, "branches")
+  assert contains?(t, "runs-on: \"pleme-public-build\"")
+  d = get(
+    render(manifest_with("public", {"sui" => {"outputs" => ["x"]}}), "sui"),
+    :text
+  )
+  assert contains?(d, "main")
+  assert contains?(d, "PRIVATE_BUILDER_RUNNER")
 end
 
 test "sui needs its outputs"
