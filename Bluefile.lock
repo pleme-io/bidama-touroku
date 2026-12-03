@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "bluefile_b3": "b3:7019763cccd905c38039da901e2cb2c4f1d317c567d42359139101ba238283be",
+  "bluefile_b3": "b3:b8f4685d1ecfe8a36b867c8aeec76ed207c6c64eb11dbb2c6138562e516f2208",
   "manifest": {
     "schema": 1,
     "name": "bidama-touroku",
@@ -19,7 +19,8 @@
         "inputs": [
           "bidamas",
           "heni"
-        ]
+        ],
+        "stage": "ci"
       }
     },
     "apps": {},
