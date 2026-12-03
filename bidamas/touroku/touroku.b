@@ -493,6 +493,12 @@ test "a yanked, foreign or revisionless answer is refused, not pinned"
     :unreadable
 end
 
+test "a semver registry row publishes on a version tag, any other on main"
+  assert trigger_of(true)["push"] == {"tags" => ["v*"]}
+  assert trigger_of(false)["push"] == {"branches" => ["main"]}
+  assert trigger_of(true)["workflow_dispatch"] == {}
+end
+
 test "a private package never renders public, on any tag"
   map(
     fn(tag)
