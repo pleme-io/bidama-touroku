@@ -1,0 +1,44 @@
+[
+  {
+    "name": "a pre-release orders below its release",
+    "file": "bajon.b",
+    "find": "  elsif a[:pre] == []\n    1\n",
+    "replace": "  elsif a[:pre] == []\n    -1\n"
+  },
+  {
+    "name": "numeric identifiers order below alphanumeric ones",
+    "file": "bajon.b",
+    "find": "  elsif numeric?(x)\n    -1\n",
+    "replace": "  elsif numeric?(x)\n    1\n"
+  },
+  {
+    "name": "a leading zero is not a number",
+    "file": "bajon.b",
+    "find": "(s == \"0\" or not starts_with?(s, \"0\"))",
+    "replace": "true"
+  },
+  {
+    "name": "a version has exactly three core numbers",
+    "file": "bajon.b",
+    "find": "size(core) == 3",
+    "replace": "size(core) >= 2"
+  },
+  {
+    "name": "a minor bump resets the patch",
+    "file": "bajon.b",
+    "find": "minor: v[:minor] + 1, patch: 0,",
+    "replace": "minor: v[:minor] + 1, patch: v[:patch],"
+  },
+  {
+    "name": "a pre-release patch bump is its own release",
+    "file": "bajon.b",
+    "find": "        patch: v[:patch],\n        pre: [],\n",
+    "replace": "        patch: v[:patch] + 1,\n        pre: [],\n"
+  },
+  {
+    "name": "render keeps the build metadata",
+    "file": "bajon.b",
+    "find": "    \"+#{version[:build]}\"",
+    "replace": "    \"\""
+  }
+]
