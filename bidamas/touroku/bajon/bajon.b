@@ -14,7 +14,6 @@ orders (§10), and a pre-release orders below its release (§11).
 use("junjo", %i[compare_lists compare_values])
 use("moji", %i[after_first before_first char_index drop_chars])
 use("retsu", %i[concat_lists first last size zip])
-use("tesuto", [:raises?])
 
 SCHEMES = [:semver]
 
@@ -268,6 +267,18 @@ def render(version)
   "#{core}#{pre}#{build}"
 end
 
+@doc """
+raised: the kind f raises, nil when it raises nothing. blue loads this package in a frame that reaches no host, so it cannot take tesuto's raises?, whose package does.
+
+    raised(() -> 1) #=> nil
+"""
+def raised(f)
+  f()
+  nil
+rescue e
+  e.kind
+end
+
 test "semver precedence follows SemVer 2.0.0 §11's own example chain"
   chain = %w[
     1.0.0-alpha
@@ -308,8 +319,8 @@ test "malformed text is no version, and an unknown scheme or part is refused"
   assert every?((t) -> parse(t, :semver).nil?, bad)
   assert parse(nil, :semver).nil?
   assert parse("1.2.3-0", :semver)[:pre] == ["0"]
-  assert raises?(:unknown_scheme, () -> parse("2026.12.21", :calver))
-  assert raises?(:unknown_part, () -> bump(parse("1.0.0", :semver), :epoch))
+  assert raised(() -> parse("2026.12.21", :calver)) == :unknown_scheme
+  assert raised(() -> bump(parse("1.0.0", :semver), :epoch)) == :unknown_part
 end
 
 test "bump and render round-trip each part"

@@ -1,18 +1,17 @@
 {
   "schema": 1,
-  "bluefile_b3": "b3:ef2def7065e45094c051738e448f07b0b364264a65a8066c05db88560f2ef838",
+  "bluefile_b3": "b3:a8b16963ac6ca2be89f185720b55a8f3b8ecde6812d5e05367fb58fa19d3fef2",
   "manifest": {
     "schema": 1,
     "name": "touroku",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "needs": {
       "deeta": "^0.1.0",
       "junjo": "^0.1.0",
       "kousei": "^0.1.0",
       "kyohi": "^0.1.0",
       "moji": "^0.1.0",
-      "retsu": "^0.1.0",
-      "tesuto": "^0.1.0"
+      "retsu": "^0.1.0"
     },
     "when": "anytime",
     "sources": {},
