@@ -11,7 +11,7 @@ def entries()
 end
 
 def recorded()
-  unlines(["unbranched: touroku 8", "untested: touroku 3"])
+  ""
 end
 
 @doc """

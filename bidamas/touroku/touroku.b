@@ -328,17 +328,28 @@ end
 
 def answered(name, req, body)
   doc = json_read(body)
-  revision = doc["revision"]
-  version = doc["version"]
-  fetch = doc["pretty_download_url"]
-  if not map?(doc)
+  if map?(doc)
+    judged_answer(name, req, doc)
+  else
     {
       refused: refusal(
         :unreadable,
         "#{name}: the FlakeHub answer is not a record"
       )
     }
-  elsif doc["yanked_at"] != nil
+  end
+end
+
+@doc """
+judged_answer: FlakeHub's record for the request `req`, as the version, revision and url to pin, or the refusal of source `name` when it is yanked, incomplete or for another flake.
+
+    judged_answer("c", {org: "a", project: "b"}, {"yanked_at" => "2026-01-01"})[:refused][0] #=> :yanked
+"""
+def judged_answer(name, req, doc)
+  revision = doc["revision"]
+  version = doc["version"]
+  fetch = doc["pretty_download_url"]
+  if doc["yanked_at"] != nil
     {refused: refusal(:yanked, "#{name}: #{version} is yanked on FlakeHub")}
   elsif not revision?(revision)
     {
@@ -642,4 +653,51 @@ test "a sui probe never fails a build"
   assert sui_verdict("http://o:5000", 0)[:state] == :warm
   assert sui_verdict("http://o:5000", 1)[:state] == :cold
   assert sui_verdict("http://o:5000", 7)[:state] == :absent
+end
+
+test "a spec that is not a record is refused, and its siblings stand"
+  s = settle(
+    manifest_with(
+      "public",
+      {"flakehub" => "yes", "sui" => {"outputs" => ["x"]}}
+    )
+  )
+  assert kinds(s[:refusals]) == [:invalid]
+  assert map((e) -> e[:backend], s[:standing]) == ["sui"]
+end
+
+test "a visibility no registry has is private"
+  assert flakehub_visibility("secret") == "private"
+  assert flakehub_visibility("unlisted") == "unlisted"
+end
+
+test "an answer with no version, and one that is no record, are refused"
+  doc = json_read(recorded_version)
+  bare = json_stringify(assoc(doc, "version", nil))
+  assert first(flakehub_pin("c", checker, 200, bare, nil)[:refused]) ==
+    :unreadable
+  assert first(flakehub_pin("c", checker, 200, "[]", nil)[:refused]) ==
+    :unreadable
+  assert first(
+    flakehub_pin("c", checker, 200, recorded_absent, nil)[:refused]
+  ) == :unreadable
+end
+
+test "rendering a refused entry gives that entry's own refusal"
+  m = manifest_with("private", {"flakehub" => {}, "sui" => {}})
+  assert kinds(render(m, "flakehub")[:refusals]) == [:world]
+  assert kinds(render(m, "sui")[:refusals]) == [:invalid]
+end
+
+test "a url FlakeHub does not serve is refused before any answer is read"
+  assert first(flakehub_pin("c", "github:a/b", 200, "", nil)[:refused]) ==
+    :not_flakehub
+end
+
+test "the host reads a render and the standing backends as text"
+  m = json_stringify(manifest_with("public", {"sui" => {"outputs" => ["x"]}}))
+  assert contains?(render_text(m, "sui")[:text], "sui")
+  absent = first(render_text(m, "flakehub")[:refusals])
+  assert host_refusal([:undeclared, absent[:why]]) == absent
+  assert backends_text(m) == {standing: ["sui"], refusals: []}
 end

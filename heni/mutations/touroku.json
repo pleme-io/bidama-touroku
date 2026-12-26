@@ -15,7 +15,7 @@
     "name": "a registry never sets visibility",
     "file": "touroku.b",
     "find": "  elsif spec[\"visibility\"] != nil\n",
-    "replace": "  elsif false\n"
+    "replace": "  if false\n"
   },
   {
     "name": "private on FlakeHub needs a paid plan",
@@ -26,8 +26,8 @@
   {
     "name": "a yanked version is refused",
     "file": "touroku.b",
-    "find": "  elsif doc[\"yanked_at\"] != nil\n",
-    "replace": "  elsif false\n"
+    "find": "  if doc[\"yanked_at\"] != nil\n",
+    "replace": "  if false\n"
   },
   {
     "name": "a revision is 40 hex",
