@@ -15,10 +15,25 @@ use("junjo", %i[compare_lists compare_values])
 use("moji", %i[after_first before_first char_index drop_chars])
 use("retsu", %i[concat_lists first last size zip])
 
+@doc """
+SCHEMES: The version schemes bajon reads.
+
+    SCHEMES #=> [:semver]
+"""
 SCHEMES = [:semver]
 
+@doc """
+PARTS: The parts a version can be bumped by, largest first.
+
+    PARTS[0] #=> :major
+"""
 PARTS = %i[major minor patch pre]
 
+@doc """
+IDENT_CHARS: The characters of a pre-release identifier, in the order they sort.
+
+    size(split(IDENT_CHARS, "")) #=> 63
+"""
 IDENT_CHARS = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 
 @doc """
@@ -59,6 +74,12 @@ def identifier?(s)
     )
 end
 
+@doc """
+cut: A text split at the first separator; nil after it when the text holds none.
+
+    cut("1.2+b", "+") #=> ["1.2", "b"]
+    cut("1.2", "+") #=> ["1.2", nil]
+"""
 def cut(t, sep)
   if char_index(t, sep) >= 0
     [before_first(t, sep), after_first(t, sep)]
@@ -111,14 +132,31 @@ def parse(text, scheme)
   end
 end
 
+@doc """
+identifier_char_run?: Whether a text is one or more identifier characters and nothing else.
+
+    identifier_char_run?("rc-1") #=> true
+    identifier_char_run?("rc.1") #=> false
+"""
 def identifier_char_run?(s)
   s != "" and every?((ch) -> char_index(IDENT_CHARS, ch) >= 0, split(s, ""))
 end
 
+@doc """
+ident_key: An identifier as its characters' sort positions.
+
+    ident_key("-0") #=> [0, 1]
+"""
 def ident_key(s)
   map((ch) -> char_index(IDENT_CHARS, ch), split(s, ""))
 end
 
+@doc """
+compare_ident: Two pre-release identifiers in semver order: numbers by value, and a number below a word.
+
+    compare_ident("2", "10") #=> -1
+    compare_ident("2", "rc") #=> -1
+"""
 def compare_ident(x, y)
   if numeric?(x) and numeric?(y)
     compare_values(to_int(x), to_int(y))
@@ -131,6 +169,11 @@ def compare_ident(x, y)
   end
 end
 
+@doc """
+compare_pre: Two pre-release lists in semver order; of two that agree, the shorter is the lower.
+
+    compare_pre(["rc"], %w[rc 1]) #=> -1
+"""
 def compare_pre(xs, ys)
   if xs == [] and ys == []
     0
@@ -173,6 +216,12 @@ def compare(a, b)
   end
 end
 
+@doc """
+next_pre: The next pre-release: its last number counted up, or a first one added.
+
+    next_pre(["rc", "1"]) #=> ["rc", "2"]
+    next_pre(["rc"]) #=> ["rc", "0"]
+"""
 def next_pre(pre)
   if pre == []
     ["0"]
@@ -183,6 +232,11 @@ def next_pre(pre)
   end
 end
 
+@doc """
+drop_last: A list without its last element.
+
+    drop_last([1, 2, 3]) #=> [1, 2]
+"""
 def drop_last(xs)
   take(size(xs) - 1, xs)
 end

@@ -12,7 +12,7 @@ Computed from each package's files and its `Bluefile.lock`, never claimed; `gen/
 
 | package | docs | tests | reach | heni | conformance | model-eval |
 |---|---|---|---|---|---|---|
-| [`touroku`](#touroku) | 9/49 | 22 | — | — | 3/3 | — |
+| [`touroku`](#touroku) | 16/49 | 22 | — | — | 3/3 | — |
 
 ## touroku
 
@@ -59,15 +59,15 @@ touroku (登録) — registry: a project published to and resolved from registry
 | `touroku::bajon::schemes` |  |  |  | schemes: the version schemes `parse` reads. |
 | `touroku::bajon::numeric?(s)` |  |  |  | numeric?: whether an identifier is a number as semver writes one: digits only, and no leading zero unless it is 0. |
 | `touroku::bajon::identifier?(s)` |  |  |  | identifier?: whether a pre-release identifier is well formed: one or more of `[0-9A-Za-z-]`, and a numeric one carries no leading zero. |
-| `touroku::bajon::cut(t, sep)` |  |  |  |  |
+| `touroku::bajon::cut(t, sep)` |  |  |  | cut: A text split at the first separator; nil after it when the text holds none. |
 | `touroku::bajon::parse(text, scheme)` |  |  |  | parse: text read as a version of `scheme`, or nil when it is not one. A scheme bajon does not read raises `:unknown_scheme`. |
-| `touroku::bajon::identifier_char_run?(s)` |  |  |  |  |
-| `touroku::bajon::ident_key(s)` |  |  |  |  |
-| `touroku::bajon::compare_ident(x, y)` |  |  |  |  |
-| `touroku::bajon::compare_pre(xs, ys)` |  |  |  |  |
+| `touroku::bajon::identifier_char_run?(s)` |  |  |  | identifier_char_run?: Whether a text is one or more identifier characters and nothing else. |
+| `touroku::bajon::ident_key(s)` |  |  |  | ident_key: An identifier as its characters' sort positions. |
+| `touroku::bajon::compare_ident(x, y)` |  |  |  | compare_ident: Two pre-release identifiers in semver order: numbers by value, and a number below a word. |
+| `touroku::bajon::compare_pre(xs, ys)` |  |  |  | compare_pre: Two pre-release lists in semver order; of two that agree, the shorter is the lower. |
 | `touroku::bajon::compare(a, b)` |  |  |  | compare: -1, 0 or 1 as version `a` orders below, level with or above `b`. A pre-release orders below its release; build metadata never orders. |
-| `touroku::bajon::next_pre(pre)` |  |  |  |  |
-| `touroku::bajon::drop_last(xs)` |  |  |  |  |
+| `touroku::bajon::next_pre(pre)` |  |  |  | next_pre: The next pre-release: its last number counted up, or a first one added. |
+| `touroku::bajon::drop_last(xs)` |  |  |  | drop_last: A list without its last element. |
 | `touroku::bajon::bump(version, part)` |  |  |  | bump: the next version by one part: `:major`, `:minor`, `:patch` or `:pre`. The build metadata drops. A pre-release's `:patch` is its own release; `:pre` counts the last numeric identifier up, or starts one. Another part raises `:unknown_part`. |
 | `touroku::bajon::render(version)` |  |  |  | render: a version as its canonical text, with no `v`: a tag is `"v" + render(version)`. |
 | `touroku::bajon::raised(f)` |  |  |  | raised: the kind f raises, nil when it raises nothing. blue loads this package in a frame that reaches no host, so it cannot take tesuto's raises?, whose package does. |
