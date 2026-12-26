@@ -388,3 +388,27 @@ test "bump and render round-trip each part"
   assert compare(bump(v, :patch), v) == 1
   assert compare(bump(v, :pre), v) == 1
 end
+
+test "a text splits at its first separator only, and an identifier is letters, digits and hyphens"
+  assert cut("a+b+c", "+") == %w[a b+c]
+  assert map(identifier_char_run?, ["x-1", "", "a b", "é"]) ==
+    [true, false, false, false]
+end
+
+test "semver's own order: numbers by value, numbers below words, a longer list above its prefix"
+  assert compare_ident("9", "11") == -1
+  assert compare_ident("alpha", "9") == 1
+  assert compare_ident("alpha", "beta") == -1
+  assert ident_key("Az") == [11, 62]
+  assert compare_pre(["alpha"], %w[alpha 1]) == -1
+  assert compare_pre(%w[alpha beta], %w[alpha 1]) == 1
+  assert compare_pre([], []) == 0
+end
+
+test "the next pre-release counts its last number up, or starts one"
+  assert next_pre([]) == ["0"]
+  assert next_pre(%w[rc 9]) == %w[rc 10]
+  assert next_pre(["beta"]) == %w[beta 0]
+  assert drop_last(["a"]) == []
+  assert [SCHEMES, PARTS] == [schemes, %i[major minor patch pre]]
+end
